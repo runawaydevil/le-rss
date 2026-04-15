@@ -1,0 +1,38 @@
+{{ define "content_feed" }}
+<nav class="feed-tabs" aria-label="Filtro do feed">
+    <a href="/" class="feed-tab {{ if eq .ActiveNav "all" }}is-active{{ end }}">Tudo</a>
+    <a href="/unread" class="feed-tab {{ if eq .ActiveNav "unread" }}is-active{{ end }}">Não lidos</a>
+    <a href="/starred" class="feed-tab {{ if eq .ActiveNav "starred" }}is-active{{ end }}">Com estrela</a>
+</nav>
+<div class="layout-toolbar" role="toolbar" aria-label="Vista do feed">
+    <span class="layout-label muted">Vista</span>
+    <button type="button" class="layout-btn" data-layout="feed" title="Lista densa">Feed</button>
+    <button type="button" class="layout-btn" data-layout="column" title="Várias colunas">Colunas</button>
+    <button type="button" class="layout-btn" data-layout="magazine" title="Cartões grandes">Revista</button>
+</div>
+<script>
+(function(){
+  function apply(m){
+    document.documentElement.setAttribute('data-layout', m);
+    try { localStorage.setItem('lerssLayoutMode', m); } catch(e) {}
+    document.querySelectorAll('.layout-btn').forEach(function(b){
+      b.classList.toggle('is-active', b.getAttribute('data-layout') === m);
+    });
+  }
+  apply(localStorage.getItem('lerssLayoutMode') || 'feed');
+  var bar = document.querySelector('.layout-toolbar');
+  if (bar) bar.addEventListener('click', function(e){
+    var t = e.target.closest('[data-layout]');
+    if (!t) return;
+    apply(t.getAttribute('data-layout'));
+  });
+})();
+</script>
+<div class="feed-stream" role="feed">
+    {{ range .Entries }}
+        {{ template "feed_item" . }}
+    {{ else }}
+        <p class="feed-empty">Nenhuma entrada. Adicione feeds em <a href="/discover">Descobrir</a> ou importe <a href="/import">OPML</a>.</p>
+    {{ end }}
+</div>
+{{ end }}

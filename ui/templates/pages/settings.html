@@ -1,0 +1,11 @@
+{{ define "content_settings" }}
+<div class="panel">
+    <h3 class="panel-heading">Definições</h3>
+    <p class="muted">Base SQLite, polling e variáveis de ambiente são configurados no servidor (Docker / <code>.env</code>).</p>
+    <ul class="settings-list">
+        <li><strong>SQLITE_PATH</strong> — caminho da base (volume em Docker).</li>
+        <li><strong>POLL_INTERVAL_DEFAULT</strong> — minutos entre polls por feed (quando aplicável).</li>
+        <li><strong>TZ</strong> — fuso horário dos logs.</li>
+    </ul>
+</div>
+{{ end }}

@@ -1,0 +1,10 @@
+{{ define "content_discover" }}
+<div class="panel">
+    <p class="panel-lead">Indique o URL do site ou do feed RSS/Atom; o sistema tenta descobrir endpoints.</p>
+    <form hx-post="/discover" hx-target="#results" class="discover-form">
+        <input type="url" name="url" placeholder="https://exemplo.com" required class="input-url" autocomplete="url">
+        <button type="submit" class="action-btn action-btn-primary">Descobrir</button>
+    </form>
+    <div id="results" class="discover-results"></div>
+</div>
+{{ end }}

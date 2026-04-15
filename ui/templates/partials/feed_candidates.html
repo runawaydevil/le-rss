@@ -1,0 +1,26 @@
+{{ define "feed_candidates" }}
+    <h3 class="candidates-heading">Feeds encontrados ({{ len . }})</h3>
+    {{ if gt (len .) 0 }}
+    <form action="/sources/bulk" method="post" class="bulk-subscribe-form"
+          hx-post="/sources/bulk" hx-target="#results" hx-swap="innerHTML">
+        {{ range . }}
+        <input type="hidden" name="feed_url" value="{{ .URL }}">
+        {{ end }}
+        <button type="submit" class="action-btn action-btn-primary">Subscrever todos</button>
+    </form>
+    {{ end }}
+    <ul class="candidates-list">
+    {{ range . }}
+        <li class="candidate-row">
+            <div class="candidate-info">
+                <div class="candidate-title">{{ .Title }}</div>
+                <div class="candidate-url">{{ .URL }} <span class="muted">({{ .Format }})</span></div>
+            </div>
+            <form action="/sources" method="post" class="candidate-form">
+                <input type="hidden" name="feed_url" value="{{ .URL }}">
+                <button type="submit" class="action-btn action-btn-primary">Subscrever</button>
+            </form>
+        </li>
+    {{ end }}
+    </ul>
+{{ end }}

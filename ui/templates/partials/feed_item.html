@@ -1,0 +1,35 @@
+{{ define "feed_item" }}
+<article class="feed-row {{ if not .IsRead }}is-unread{{ end }}" id="item-{{ .ID }}">
+    <div class="feed-row-score" aria-hidden="true">
+        <span class="score-mark {{ if .IsRead }}is-read{{ else }}is-unread-dot{{ end }}" title="{{ if .IsRead }}Lido{{ else }}Não lido{{ end }}">●</span>
+    </div>
+    <div class="feed-row-thumb">
+        {{ if .ThumbnailPath }}
+        <img src="/media/{{ .ThumbnailPath }}" alt="" loading="lazy" class="thumb-img">
+        {{ else if .ImageURL }}
+        <img src="{{ .ImageURL }}" alt="" loading="lazy" class="thumb-img" referrerpolicy="no-referrer">
+        {{ else }}
+        <div class="thumb-ph" aria-hidden="true"></div>
+        {{ end }}
+    </div>
+    <div class="feed-row-body">
+        <h3 class="feed-row-title">
+            <a href="/entries/{{ .ID }}">{{ .Title }}</a>
+        </h3>
+        {{ if .Domain }}
+        <div class="feed-row-domain">
+            {{ if .FaviconURL }}<img src="{{ .FaviconURL }}" alt="" class="source-favicon" width="16" height="16" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'"> {{ end }}{{ .Domain }}
+        </div>
+        {{ end }}
+        <div class="feed-row-meta">
+            {{ if .PublishedAt }}<time datetime="{{ .PublishedAt.Format "2006-01-02T15:04:05Z07:00" }}">{{ .PublishedAt.Format "02 Jan 2006 15:04" }}</time>{{ else }}<span class="muted">sem data</span>{{ end }}
+            <span class="meta-sep">·</span>
+            <form class="inline-form" hx-post="/entries/{{ .ID }}/read" hx-swap="outerHTML" hx-target="#item-{{ .ID }}">
+                <button type="submit" class="link-btn">{{ if .IsRead }}Marcar não lido{{ else }}Marcar lido{{ end }}</button>
+            </form>
+            <span class="meta-sep">·</span>
+            <a href="{{ .URL }}" target="_blank" rel="noopener noreferrer" class="link-btn">Site</a>
+        </div>
+    </div>
+</article>
+{{ end }}

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ if .Title }}{{ .Title }} · Le RSS{{ else }}Le RSS{{ end }}</title>
+    <link rel="icon" href="/static/img/logo.png" type="image/png">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://unpkg.com/htmx.org@1.9.11" crossorigin="anonymous"></script>
+</head>
+<body>
+    {{ template "sidebar" . }}
+    <div class="main-content">
+        <header class="topbar">
+            <h2 class="topbar-title">{{ .Title }}</h2>
+        </header>
+        <main class="content-scroll">
+            {{ if eq .Layout "feed" }}{{ template "content_feed" . }}{{ end }}
+            {{ if eq .Layout "discover" }}{{ template "content_discover" . }}{{ end }}
+            {{ if eq .Layout "import" }}{{ template "content_import" . }}{{ end }}
+            {{ if eq .Layout "sources" }}{{ template "content_sources" . }}{{ end }}
+            {{ if eq .Layout "jobs" }}{{ template "content_jobs" . }}{{ end }}
+            {{ if eq .Layout "settings" }}{{ template "content_settings" . }}{{ end }}
+            {{ if eq .Layout "reader" }}{{ template "content_reader" . }}{{ end }}
+        </main>
+    </div>
+</body>
+</html>

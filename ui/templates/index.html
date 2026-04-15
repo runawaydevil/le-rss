@@ -1,0 +1,37 @@
+{{define "content"}}
+<div class="form-inline">
+    <form method="POST" action="/discover" style="display: flex; gap: 8px; width: 100%;">
+        <input type="url" name="url" placeholder="https://example.com or RSS URL" required>
+        <button type="submit">Add Feed</button>
+    </form>
+</div>
+
+<div class="item-list">
+    <!-- Placeholder for mock items until DB is hooked up -->
+    <div class="feed-item">
+        <div class="item-thumbnail" style="background-image: url('https://via.placeholder.com/60')"></div>
+        <div class="item-content">
+            <h2 class="item-title"><a href="#">Example Post Title: The Architecture of Go</a></h2>
+            <div class="item-meta">
+                <span class="item-source">
+                    <img src="https://golang.org/favicon.ico" class="favicon" onerror="this.style.display='none'"> 
+                    Go Blog
+                </span>
+                <span class="item-author">by Rob Pike</span>
+                <span class="item-time">2 hours ago</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="feed-item">
+        <div class="item-thumbnail"></div>
+        <div class="item-content">
+            <h2 class="item-title"><a href="#">Release v1.22 is out</a></h2>
+            <div class="item-meta">
+                <span class="item-source">GitHub Releases</span>
+                <span class="item-time">5 hours ago</span>
+            </div>
+        </div>
+    </div>
+</div>
+{{end}}

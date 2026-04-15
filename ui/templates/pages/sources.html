@@ -1,0 +1,29 @@
+{{ define "content_sources" }}
+<div class="panel">
+    <h3 class="panel-heading">Fontes subscritas</h3>
+    {{ if .Feeds }}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th></th>
+                <th>Título</th>
+                <th>URL do feed</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{ range .Feeds }}
+            <tr>
+                <td class="source-favicon-cell">{{ if .FaviconURL }}<img src="{{ .FaviconURL }}" alt="" class="source-favicon" width="20" height="20" loading="lazy" referrerpolicy="no-referrer">{{ else }}<span class="source-favicon-ph" aria-hidden="true"></span>{{ end }}</td>
+                <td>{{ if .Title }}{{ .Title }}{{ else }}<span class="muted">—</span>{{ end }}</td>
+                <td class="mono">{{ .FeedURL }}</td>
+                <td>{{ if .IsActive }}<span class="tag tag-ok">Activo</span>{{ else }}<span class="tag">Pausado</span>{{ end }}</td>
+            </tr>
+            {{ end }}
+        </tbody>
+    </table>
+    {{ else }}
+    <p class="muted">Ainda não há feeds. Use <a href="/discover">Discover</a> para subscrever.</p>
+    {{ end }}
+</div>
+{{ end }}

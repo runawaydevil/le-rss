@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  app:
+    environment:
+      - APP_ENV=development
+    volumes:
+      # Sobrescreve para um mapeamento espelho. 
+      # Mudanças no seu código local são refletidas no FS do conatiner (mas a recompilação exige build sem hot reload, a não ser que integre Air)
+      - ./:/app
+      # Fixa o direório local `data` no volume para manuseio manual
+      - ./data:/app/data
+    ports:
+      # Mapeia na porta secundária 8081 pra nao entrar em choque c/ porta principal sem querer
+      - "8081:8080"
