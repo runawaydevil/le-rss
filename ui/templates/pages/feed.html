@@ -1,14 +1,9 @@
 {{ define "content_feed" }}
-<nav class="feed-tabs" aria-label="Filtro do feed">
-    <a href="/" class="feed-tab {{ if eq .ActiveNav "all" }}is-active{{ end }}">Tudo</a>
-    <a href="/unread" class="feed-tab {{ if eq .ActiveNav "unread" }}is-active{{ end }}">Não lidos</a>
-    <a href="/starred" class="feed-tab {{ if eq .ActiveNav "starred" }}is-active{{ end }}">Com estrela</a>
-</nav>
-<div class="layout-toolbar" role="toolbar" aria-label="Vista do feed">
-    <span class="layout-label muted">Vista</span>
-    <button type="button" class="layout-btn" data-layout="feed" title="Lista densa">Feed</button>
-    <button type="button" class="layout-btn" data-layout="column" title="Várias colunas">Colunas</button>
-    <button type="button" class="layout-btn" data-layout="magazine" title="Cartões grandes">Revista</button>
+<div class="layout-toolbar" role="toolbar" aria-label="Feed view">
+    <span class="layout-label muted">View</span>
+    <button type="button" class="layout-btn" data-layout="feed" title="Dense list">Feed</button>
+    <button type="button" class="layout-btn" data-layout="column" title="Columns">Columns</button>
+    <button type="button" class="layout-btn" data-layout="magazine" title="Large cards">Magazine</button>
 </div>
 <script>
 (function(){
@@ -32,7 +27,7 @@
     {{ range .Entries }}
         {{ template "feed_item" . }}
     {{ else }}
-        <p class="feed-empty">Nenhuma entrada. Adicione feeds em <a href="/discover">Descobrir</a> ou importe <a href="/import">OPML</a>.</p>
+        <p class="feed-empty">No entries. Add feeds in <a href="/discover">Discover</a>.</p>
     {{ end }}
 </div>
 {{ end }}

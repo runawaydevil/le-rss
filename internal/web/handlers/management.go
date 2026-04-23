@@ -15,6 +15,7 @@ import (
 	"github.com/oklog/ulid/v2"
 
 	"lerss/internal/domain"
+	"lerss/internal/emailutil"
 	"lerss/internal/favicon"
 )
 
@@ -126,12 +127,12 @@ func (h *MgmtHandler) subscribeFeed(ctx context.Context, feedURL string) (feedID
 		Type:         "rss",
 		CanonicalURL: canonical,
 		DisplayName:  display,
-		Status:       "active",
+		Status:       "pending",
 		CreatedAt:    now,
 		UpdatedAt:    now,
 	}
 	if err := h.sourceRepo.Create(ctx, src); err != nil {
-		return "", false, fmt.Errorf("criar fonte: %w", err)
+		return "", false, fmt.Errorf("create source: %w", err)
 	}
 
 	pollMin := 60
@@ -162,12 +163,12 @@ func (h *MgmtHandler) subscribeFeed(ctx context.Context, feedURL string) (feedID
 		PollingIntervalMinutes: pollMin,
 		NextPollAt:             now,
 		HealthStatus:           "healthy",
-		IsActive:               true,
+		IsActive:               false,
 		CreatedAt:              now,
 		UpdatedAt:              now,
 	}
 	if err := h.feedRepo.Create(ctx, fd); err != nil {
-		return "", false, fmt.Errorf("criar feed: %w", err)
+		return "", false, fmt.Errorf("create feed: %w", err)
 	}
 
 	if canonical != "" {
@@ -181,7 +182,7 @@ func (h *MgmtHandler) subscribeFeed(ctx context.Context, feedURL string) (feedID
 		}
 	}
 
-	if h.scheduler != nil {
+	if h.scheduler != nil && fd.IsActive {
 		go func(id string) {
 			c, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 			defer cancel()
@@ -190,6 +191,12 @@ func (h *MgmtHandler) subscribeFeed(ctx context.Context, feedURL string) (feedID
 			}
 		}(feedID)
 	}
+
+	go func() {
+		if err := emailutil.SendAdminNotification(feedURL); err != nil {
+			log.Printf("failed to send admin notification: %v", err)
+		}
+	}()
 
 	return feedID, false, nil
 }
@@ -206,7 +213,7 @@ func (h *MgmtHandler) Subscribe(w http.ResponseWriter, r *http.Request) {
 	}
 	feedURL := r.FormValue("feed_url")
 	if feedURL == "" {
-		http.Error(w, "feed_url obrigatório", http.StatusBadRequest)
+		http.Error(w, "feed_url required", http.StatusBadRequest)
 		return
 	}
 
@@ -215,26 +222,86 @@ func (h *MgmtHandler) Subscribe(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`<div class="form-error">Não foi possível obter o feed: ` + template.HTMLEscapeString(err.Error()) + `</div>`))
+		w.Write([]byte(`<div class="form-error">Could not get the feed: ` + template.HTMLEscapeString(err.Error()) + `</div>`))
 		return
 	}
 
 	if skipped {
 		if r.Header.Get("HX-Request") == "true" {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.Write([]byte(`<div class="form-ok">Este feed já estava subscrito. <a href="/sources">Fontes</a></div>`))
+			w.Write([]byte(`<div class="form-ok">This feed was already subscribed. <a href="/">Home</a></div>`))
 			return
 		}
-		http.Redirect(w, r, "/sources", http.StatusSeeOther)
+		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
 	}
 
 	if r.Header.Get("HX-Request") == "true" {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Write([]byte(`<div class="form-ok">Subscrito. <a href="/">Ver entradas</a> · <a href="/sources">Fontes</a></div>`))
+		w.Write([]byte(`<div class="form-ok">Subscribed. Pending admin approval. <a href="/">View entries</a></div>`))
 		return
 	}
-	http.Redirect(w, r, "/sources", http.StatusSeeOther)
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+func (h *MgmtHandler) ApproveSource(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	sourceID := r.PathValue("id")
+	if sourceID == "" {
+		http.Error(w, "missing id", http.StatusBadRequest)
+		return
+	}
+
+	ctx := r.Context()
+	src, err := h.sourceRepo.GetByID(ctx, sourceID)
+	if err != nil || src == nil {
+		http.Error(w, "source not found", http.StatusNotFound)
+		return
+	}
+
+	src.Status = "active"
+	src.UpdatedAt = time.Now().UTC()
+	if err := h.sourceRepo.Update(ctx, src); err != nil {
+		http.Error(w, "failed to update source", http.StatusInternalServerError)
+		return
+	}
+
+	// Also activate the feed
+	feeds, err := h.feedRepo.List(ctx)
+	if err == nil {
+		for _, f := range feeds {
+			if f.SourceID == sourceID {
+				f.IsActive = true
+				f.UpdatedAt = time.Now().UTC()
+				_ = h.feedRepo.Update(ctx, f)
+			}
+		}
+	}
+
+	http.Redirect(w, r, "/admin", http.StatusSeeOther)
+}
+
+func (h *MgmtHandler) RejectSource(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	sourceID := r.PathValue("id")
+	if sourceID == "" {
+		http.Error(w, "missing id", http.StatusBadRequest)
+		return
+	}
+
+	ctx := r.Context()
+	if err := h.sourceRepo.Delete(ctx, sourceID); err != nil {
+		http.Error(w, "failed to delete source", http.StatusInternalServerError)
+		return
+	}
+
+	http.Redirect(w, r, "/admin", http.StatusSeeOther)
 }
 
 // SubscribeBulk processa POST /sources/bulk (vários feed_url no formulário).
@@ -256,7 +323,7 @@ func (h *MgmtHandler) SubscribeBulk(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if len(urls) == 0 {
-		http.Error(w, "nenhum feed_url", http.StatusBadRequest)
+		http.Error(w, "no feed_url", http.StatusBadRequest)
 		return
 	}
 
@@ -280,9 +347,9 @@ func (h *MgmtHandler) SubscribeBulk(w http.ResponseWriter, r *http.Request) {
 	var b strings.Builder
 	b.WriteString(`<div class="bulk-summary">`)
 	b.WriteString(`<p class="form-ok">`)
-	fmt.Fprintf(&b, "Concluído: <strong>%d</strong> novos, <strong>%d</strong> já existentes", nOK, nSkip)
+	fmt.Fprintf(&b, "Completed: <strong>%d</strong> new, <strong>%d</strong> existing", nOK, nSkip)
 	if nFail > 0 {
-		fmt.Fprintf(&b, ", <strong>%d</strong> falhas", nFail)
+		fmt.Fprintf(&b, ", <strong>%d</strong> failed", nFail)
 	}
 	b.WriteString(`.</p>`)
 	if len(failLines) > 0 {
@@ -294,7 +361,7 @@ func (h *MgmtHandler) SubscribeBulk(w http.ResponseWriter, r *http.Request) {
 		}
 		b.WriteString(`</ul>`)
 	}
-	b.WriteString(`<p><a href="/sources">Ver fontes</a> · <a href="/">Entradas</a></p>`)
+	b.WriteString(`<p><a href="/">View entries</a></p>`)
 	b.WriteString(`</div>`)
 
 	if r.Header.Get("HX-Request") == "true" {
@@ -303,5 +370,5 @@ func (h *MgmtHandler) SubscribeBulk(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte(b.String()))
 		return
 	}
-	http.Redirect(w, r, "/sources", http.StatusSeeOther)
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,7 +17,6 @@
         <main class="content-scroll">
             {{ if eq .Layout "feed" }}{{ template "content_feed" . }}{{ end }}
             {{ if eq .Layout "discover" }}{{ template "content_discover" . }}{{ end }}
-            {{ if eq .Layout "import" }}{{ template "content_import" . }}{{ end }}
             {{ if eq .Layout "sources" }}{{ template "content_sources" . }}{{ end }}
             {{ if eq .Layout "jobs" }}{{ template "content_jobs" . }}{{ end }}
             {{ if eq .Layout "settings" }}{{ template "content_settings" . }}{{ end }}

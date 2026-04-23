@@ -1,7 +1,7 @@
 {{ define "feed_item" }}
 <article class="feed-row {{ if not .IsRead }}is-unread{{ end }}" id="item-{{ .ID }}">
     <div class="feed-row-score" aria-hidden="true">
-        <span class="score-mark {{ if .IsRead }}is-read{{ else }}is-unread-dot{{ end }}" title="{{ if .IsRead }}Lido{{ else }}Não lido{{ end }}">●</span>
+        <span class="score-mark {{ if .IsRead }}is-read{{ else }}is-unread-dot{{ end }}" title="{{ if .IsRead }}Read{{ else }}Unread{{ end }}">●</span>
     </div>
     <div class="feed-row-thumb">
         {{ if .ThumbnailPath }}
@@ -22,13 +22,13 @@
         </div>
         {{ end }}
         <div class="feed-row-meta">
-            {{ if .PublishedAt }}<time datetime="{{ .PublishedAt.Format "2006-01-02T15:04:05Z07:00" }}">{{ .PublishedAt.Format "02 Jan 2006 15:04" }}</time>{{ else }}<span class="muted">sem data</span>{{ end }}
+            {{ if .PublishedAt }}<time datetime="{{ .PublishedAt.Format "2006-01-02T15:04:05Z07:00" }}">{{ .PublishedAt.Format "02 Jan 2006 15:04" }}</time>{{ else }}<span class="muted">no date</span>{{ end }}
             <span class="meta-sep">·</span>
             <form class="inline-form" hx-post="/entries/{{ .ID }}/read" hx-swap="outerHTML" hx-target="#item-{{ .ID }}">
-                <button type="submit" class="link-btn">{{ if .IsRead }}Marcar não lido{{ else }}Marcar lido{{ end }}</button>
+                <button type="submit" class="link-btn">{{ if .IsRead }}Mark unread{{ else }}Mark read{{ end }}</button>
             </form>
             <span class="meta-sep">·</span>
-            <a href="{{ .URL }}" target="_blank" rel="noopener noreferrer" class="link-btn">Site</a>
+            <a href="{{ .URL }}" target="_blank" rel="noopener noreferrer" class="link-btn">Website</a>
         </div>
     </div>
 </article>

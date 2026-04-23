@@ -2,19 +2,19 @@
 <aside class="sidebar">
     <div class="sidebar-header">
         <a href="/" class="sidebar-brand-block" title="Le RSS">
-            <img src="/static/img/logo.png" alt="Le RSS" class="brand" width="80" height="80" onerror="this.style.display='none'">
-            <span class="sidebar-brand">Le RSS</span>
+            <img src="/static/img/logo.png" alt="Le RSS" class="brand" width="120" height="120" onerror="this.style.display='none'">
         </a>
     </div>
-    <nav class="nav-group" aria-label="Leitura">
-        <a href="/" class="nav-link {{ if eq .ActiveNav "all" }}active{{ end }}">Tudo</a>
-        <a href="/unread" class="nav-link {{ if eq .ActiveNav "unread" }}active{{ end }}">Não lidos</a>
-        <a href="/starred" class="nav-link {{ if eq .ActiveNav "starred" }}active{{ end }}">Com estrela</a>
+    <nav class="nav-group" aria-label="Reading">
+        <a href="/" class="nav-link {{ if eq .ActiveNav "all" }}active{{ end }}">Feeds</a>
     </nav>
-    <nav class="nav-group" aria-label="Gestão">
-        <a href="/discover" class="nav-link {{ if eq .ActiveNav "discover" }}active{{ end }}">Descobrir / adicionar</a>
-        <a href="/sources" class="nav-link {{ if eq .ActiveNav "sources" }}active{{ end }}">Fontes</a>
-        <a href="/import" class="nav-link {{ if eq .ActiveNav "import" }}active{{ end }}">Importar OPML</a>
+    <nav class="nav-group" aria-label="Management">
+        <a href="/discover" class="nav-link {{ if eq .ActiveNav "discover" }}active{{ end }}">Discover / Add</a>
     </nav>
+    <div style="margin-top: auto; padding: 1rem; font-size: 0.75rem; color: #666; text-align: center; border-top: 1px solid #eaeaea;">
+        Developed by Pablo Murad<br>
+        <a href="mailto:pablomurad@pm.me" style="color: #666; text-decoration: none;">pablomurad@pm.me</a><br>
+        v.0.0.1
+    </div>
 </aside>
 {{ end }}

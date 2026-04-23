@@ -45,19 +45,19 @@ func (h *FeedHandler) All(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	h.renderFeed(w, r, "Tudo", "all", func(ctx context.Context) ([]*domain.Entry, error) {
+	h.renderFeed(w, r, "All Feeds", "all", func(ctx context.Context) ([]*domain.Entry, error) {
 		return h.entryRepo.GetTopEntries(ctx, 100, 0)
 	})
 }
 
 func (h *FeedHandler) Unread(w http.ResponseWriter, r *http.Request) {
-	h.renderFeed(w, r, "Não lidos", "unread", func(ctx context.Context) ([]*domain.Entry, error) {
+	h.renderFeed(w, r, "Unread", "unread", func(ctx context.Context) ([]*domain.Entry, error) {
 		return h.entryRepo.GetUnreadEntries(ctx, 100, 0)
 	})
 }
 
 func (h *FeedHandler) Starred(w http.ResponseWriter, r *http.Request) {
-	h.renderFeed(w, r, "Com estrela", "starred", func(ctx context.Context) ([]*domain.Entry, error) {
+	h.renderFeed(w, r, "Starred", "starred", func(ctx context.Context) ([]*domain.Entry, error) {
 		return h.entryRepo.GetStarredEntries(ctx, 100, 0)
 	})
 }
@@ -66,7 +66,7 @@ func (h *FeedHandler) renderFeed(w http.ResponseWriter, r *http.Request, title, 
 	entries, err := fetch(r.Context())
 	if err != nil {
 		log.Printf("feed list: %v", err)
-		http.Error(w, "Falha ao carregar entradas", http.StatusInternalServerError)
+		http.Error(w, "Failed to load entries", http.StatusInternalServerError)
 		return
 	}
 
@@ -93,7 +93,7 @@ func (h *FeedHandler) ShowEntry(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	entry, err := h.entryRepo.GetByID(ctx, id)
 	if err != nil || entry == nil {
-		http.Error(w, "não encontrado", http.StatusNotFound)
+		http.Error(w, "not found", http.StatusNotFound)
 		return
 	}
 
@@ -115,7 +115,7 @@ func (h *FeedHandler) ShowEntry(w http.ResponseWriter, r *http.Request) {
 	} else if entry.Summary != nil {
 		body = template.HTML("<p class=\"reader-fallback\">" + template.HTMLEscapeString(*entry.Summary) + "</p>")
 	} else {
-		body = template.HTML("<p class=\"muted\">Sem conteúdo completo no feed. Use «Abrir no site».</p>")
+		body = template.HTML("<p class=\"muted\">No full content available. Use «Open in Website».</p>")
 	}
 
 	data := readerViewData{

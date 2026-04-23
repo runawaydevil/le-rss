@@ -1,14 +1,20 @@
 {{ define "content_sources" }}
 <div class="panel">
-    <h3 class="panel-heading">Fontes subscritas</h3>
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 class="panel-heading">Subscribed Sources</h3>
+        <form method="POST" action="/admin/logout">
+            <button type="submit" class="action-btn">Logout</button>
+        </form>
+    </div>
     {{ if .Feeds }}
     <table class="data-table">
         <thead>
             <tr>
                 <th></th>
-                <th>Título</th>
-                <th>URL do feed</th>
-                <th>Estado</th>
+                <th>Title</th>
+                <th>Feed URL</th>
+                <th>Status</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -17,13 +23,23 @@
                 <td class="source-favicon-cell">{{ if .FaviconURL }}<img src="{{ .FaviconURL }}" alt="" class="source-favicon" width="20" height="20" loading="lazy" referrerpolicy="no-referrer">{{ else }}<span class="source-favicon-ph" aria-hidden="true"></span>{{ end }}</td>
                 <td>{{ if .Title }}{{ .Title }}{{ else }}<span class="muted">—</span>{{ end }}</td>
                 <td class="mono">{{ .FeedURL }}</td>
-                <td>{{ if .IsActive }}<span class="tag tag-ok">Activo</span>{{ else }}<span class="tag">Pausado</span>{{ end }}</td>
+                <td>{{ if .IsActive }}<span class="tag tag-ok">Active</span>{{ else }}<span class="tag tag-warning">Pending</span>{{ end }}</td>
+                <td>
+                    {{ if not .IsActive }}
+                    <form method="POST" action="/admin/sources/{{ .SourceID }}/approve" style="display:inline-block;">
+                        <button type="submit" class="action-btn action-btn-primary">Approve</button>
+                    </form>
+                    <form method="POST" action="/admin/sources/{{ .SourceID }}/reject" style="display:inline-block;">
+                        <button type="submit" class="action-btn">Reject</button>
+                    </form>
+                    {{ end }}
+                </td>
             </tr>
             {{ end }}
         </tbody>
     </table>
     {{ else }}
-    <p class="muted">Ainda não há feeds. Use <a href="/discover">Discover</a> para subscrever.</p>
+    <p class="muted">No feeds yet.</p>
     {{ end }}
 </div>
 {{ end }}
